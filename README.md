@@ -1,344 +1,217 @@
-# Perpustakaan API
 
-API untuk manajemen perpustakaan dengan fitur CRUD untuk buku dan anggota.
+1.  Relasi antara "Penulis" dan "Buku" (Satu penulis bisa menulis banyak
+    buku) adalah...\
+    **Jawaban: b. One-to-Many**
 
-## Fitur
-- ✅ CRUD Lengkap untuk Buku
-- ✅ CRUD Lengkap untuk Anggota
-- ✅ Search & Filter dengan berbagai parameter
-- ✅ Sorting (asc/desc)
-- ✅ Pagination
-- ✅ Validasi input dengan express-validator
-- ✅ Response helper yang konsisten
-- ✅ Custom middleware (X-Request-ID & timing)
-- ✅ Global error handler
-- ✅ Dokumentasi API lengkap
+2.  Apa fungsi FOREIGN KEY?\
+    **Jawaban: b. Menghubungkan satu tabel ke tabel lain**
 
-## Teknologi
-- Node.js & TypeScript
-- Express.js
-- express-validator
-- UUID untuk ID generation
+3.  Jika kita ingin mengambil data dari dua tabel yang saling
+    berhubungan, kita menggunakan perintah...\
+    **Jawaban: c. JOIN**
 
-## Instalasi
+4.  Jenis JOIN yang hanya menampilkan data jika kedua tabel memiliki
+    pasangan adalah...\
+    **Jawaban: c. INNER JOIN**
 
-### 1. Clone Repository
-```bash
-git clone <repository-url>
-cd perpustakaan-api
+5.  Apa yang terjadi pada LEFT JOIN jika data di tabel kanan tidak
+    ditemukan?\
+    **Jawaban: b. Data tabel kanan berisi NULL**
 
-## 1. Apa peran utama Backend dalam sebuah aplikasi?
+6.  Fungsi agregasi untuk menghitung jumlah baris data adalah...\
+    **Jawaban: c. COUNT()**
 
-**Jawaban benar:** **b) Mengelola data, logika bisnis, dan komunikasi database**
+7.  Perintah GROUP BY biasanya digunakan bersamaan dengan...\
+    **Jawaban: c. Fungsi Agregasi (COUNT, SUM, dll)**
 
----
+8.  Untuk memfilter hasil setelah melakukan GROUP BY, kita
+    menggunakan...\
+    **Jawaban: b. HAVING**
 
-## 2. HTTP Method `POST` digunakan untuk operasi apa dalam CRUD?
+9.  Apa kegunaan LIMIT dan OFFSET?\
+    **Jawaban: c. Untuk Pagination (Halaman)**
 
-**Jawaban benar:** **c) Create**
+10. Dalam relasi Many-to-Many, kita membutuhkan...\
+    **Jawaban: c. 3 Tabel (1 tabel pivot/penghubung)**
 
----
 
-## 3. Apa arti dari HTTP Status Code `201 Created`?
 
-**Jawaban benar:** **b) Data baru berhasil dibuat**
+PS C:\WINDOWS\system32> psql -U postgres
+Password for user postgres:
 
----
+psql (18.1)
+WARNING: Console code page (437) differs from Windows code page (1252)
+         8-bit characters might not work correctly. See psql reference
+         page "Notes for Windows users" for details.
+Type "help" for help.
 
-## 4. Apa itu Node.js?
+postgres=# \c toko_laptop_db;
+You are now connected to database "toko_laptop_db" as user "postgres".
+toko_laptop_db=# CREATE TABLE categories (
+toko_laptop_db(#   id   SERIAL PRIMARY KEY,
+toko_laptop_db(#   name TEXT NOT NULL UNIQUE
+toko_laptop_db(# );
+ERROR:  relation "categories" already exists
+toko_laptop_db=# INSERT INTO categories (name)
+toko_laptop_db-# VALUES ('Laptop'), ('Mouse'), ('Keyboard');
+INSERT 0 3
+toko_laptop_db=# ALTER TABLE items
+toko_laptop_db-# ADD COLUMN category_id INT;
+ERROR:  column "category_id" of relation "items" already exists
+toko_laptop_db=# \d items
+                                      Table "public.items"
+   Column    |          Type          | Collation | Nullable |              Default          
+-------------+------------------------+-----------+----------+-----------------------------------
+ id          | integer                |           | not null | nextval('items_id_seq'::regclass)
+ name        | character varying(150) |           | not null |
+ price       | numeric(12,2)          |           | not null |
+ category_id | integer                |           |          |
+Indexes:
+    "items_pkey" PRIMARY KEY, btree (id)
+Foreign-key constraints:
+    "items_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 
-**Jawaban benar:** **c) Runtime environment untuk menjalankan JavaScript di luar browser**
 
----
+toko_laptop_db=# SELECT * FROM categories ORDER BY id;
+ id |   name
+----+----------
+  1 | Laptop
+  2 | Mouse
+  3 | Keyboard
+(3 rows)
 
-## 5. Engine JavaScript apa yang digunakan oleh Node.js?
 
-**Jawaban benar:** **c) V8**
+toko_laptop_db=# INSERT INTO categories (name)
+toko_laptop_db-# SELECT 'Laptop'
+toko_laptop_db-# WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Laptop');
+INSERT 0 0
+toko_laptop_db=#
+toko_laptop_db=# INSERT INTO categories (name)
+toko_laptop_db-# SELECT 'Mouse'
+toko_laptop_db-# WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Mouse');
+INSERT 0 0
+toko_laptop_db=#
+toko_laptop_db=# INSERT INTO categories (name)
+toko_laptop_db-# SELECT 'Keyboard'
+toko_laptop_db-# WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Keyboard');
+INSERT 0 0
+toko_laptop_db=# SELECT * FROM categories ORDER BY id;
+ id |   name
+----+----------
+  1 | Laptop
+  2 | Mouse
+  3 | Keyboard
+(3 rows)
 
----
 
-## 6. Middleware `express.json()` di Express.js digunakan untuk apa?
+toko_laptop_db=# UPDATE items
+toko_laptop_db-# SET category_id = (SELECT id FROM categories WHERE name = 'Laptop')
+toko_laptop_db-# WHERE id IN (1,2,3);
+UPDATE 0
+toko_laptop_db=# UPDATE items
+toko_laptop_db-# SET category_id = (SELECT id FROM categories WHERE name = 'Mouse')
+toko_laptop_db-# WHERE name ILIKE '%mouse%' OR name ILIKE '%logitech%' OR name ILIKE '%razer%';
+UPDATE 0
+toko_laptop_db=# UPDATE items
+toko_laptop_db-# SET category_id = (SELECT id FROM categories WHERE name = 'Keyboard')
+toko_laptop_db-# WHERE name ILIKE '%keyboard%' OR name ILIKE '%mechanical%' OR name ILIKE '%keychron%';
+UPDATE 0
+toko_laptop_db=# UPDATE items
+toko_laptop_db-# SET category_id = (SELECT id FROM categories WHERE name = 'Laptop')
+toko_laptop_db-# WHERE name ILIKE '%lenovo%' OR name ILIKE '%asus%' OR name ILIKE '%acer%' OR name ILIKE '%thinkpad%' OR name ILIKE '%rog%' OR name ILIKE '%swift%';
+UPDATE 0
+toko_laptop_db=# SELECT id, name, price FROM items WHERE category_id IS NULL ORDER BY id;
+ id | name | price
+----+------+-------
+(0 rows)
 
-**Jawaban benar:** **b) Memparsing body request dalam format JSON**
 
----
+toko_laptop_db=# ALTER TABLE items
+toko_laptop_db-# ALTER COLUMN category_id SET NOT NULL;
+ALTER TABLE
+toko_laptop_db=# CREATE INDEX IF NOT EXISTS idx_items_category_id ON items(category_id);
+CREATE INDEX
+toko_laptop_db=# \q
+PS C:\WINDOWS\system32> psql -U postgres
+Password for user postgres:
 
-## 7. Perbedaan utama antara Route Params dan Query String adalah...
+psql (18.1)
+WARNING: Console code page (437) differs from Windows code page (1252)
+         8-bit characters might not work correctly. See psql reference
+         page "Notes for Windows users" for details.
+Type "help" for help.
 
-**Jawaban benar:** **b) Route Params untuk identifikasi resource, Query String untuk filter/sorting**
+postgres=# \c toko_laptop_db;
+You are now connected to database "toko_laptop_db" as user "postgres".
+toko_laptop_db=# SELECT
+toko_laptop_db-#   i.id,
+toko_laptop_db-#   i.name AS item_name,
+toko_laptop_db-#   i.price,
+toko_laptop_db-#   c.name AS category_name
+toko_laptop_db-# FROM items i
+toko_laptop_db-# INNER JOIN categories c ON i.category_id = c.id
+toko_laptop_db-# ORDER BY i.id;
+ id | item_name | price | category_name
+----+-----------+-------+---------------
+(0 rows)
 
----
 
-## 8. Apa fungsi utama dari Global Error Handler di Express.js?
+toko_laptop_db=# SELECT
+toko_laptop_db-#   c.name AS category_name,
+toko_laptop_db-#   COUNT(i.id) AS total_items
+toko_laptop_db-# FROM categories c
+toko_laptop_db-# LEFT JOIN items i ON i.category_id = c.id
+toko_laptop_db-# GROUP BY c.name
+toko_laptop_db-# ORDER BY total_items DESC;
+ category_name | total_items
+---------------+-------------
+ Mouse         |           0
+ Keyboard      |           0
+ Laptop        |           0
+(3 rows)
 
-**Jawaban benar:** **c) Menangkap semua error yang terjadi di aplikasi dan mengirim respons yang konsisten**
 
----
+toko_laptop_db=# WITH max_price AS (
+toko_laptop_db(#   SELECT MAX(price) AS price_max FROM items
+toko_laptop_db(# )
+toko_laptop_db-# SELECT DISTINCT c.name AS category_name, i.name AS item_name, i.price
+toko_laptop_db-# FROM items i
+toko_laptop_db-# JOIN categories c ON i.category_id = c.id
+toko_laptop_db-# JOIN max_price m ON i.price = m.price_max;
+ category_name | item_name | price
+---------------+-----------+-------
+(0 rows)
 
-## 9. Manfaat utama pemisahan Controller, Service, dan Route dalam arsitektur MVC + Service Layer adalah...
 
-**Jawaban benar:** **b) Meningkatkan keterbacaan, pemeliharaan, dan skalabilitas kode**
+toko_laptop_db=# SELECT c.name AS category_name, i.name AS item_name, i.price
+toko_laptop_db-# FROM items i
+toko_laptop_db-# JOIN categories c ON i.category_id = c.id
+toko_laptop_db-# ORDER BY i.price DESC
+toko_laptop_db-# LIMIT 1;
+ category_name | item_name | price
+---------------+-----------+-------
+(0 rows)
 
----
 
-## 10. Apa tanggung jawab utama dari Controller dalam arsitektur MVC?
+toko_laptop_db=# SELECT id, name, price FROM items ORDER BY id LIMIT 20 OFFSET 0;
+ id | name | price
+----+------+-------
+(0 rows)
 
-**Jawaban benar:** **c) Menerima request HTTP, mengambil data, dan menyuruh Service untuk logika bisnis, lalu mengirim respons**
 
----
+toko_laptop_db=# SELECT id, name, price FROM items ORDER BY id LIMIT 20 OFFSET 20;
+ id | name | price
+----+------+-------
+(0 rows)
 
-Selesai. File ini siap dimasukkan ke repo sebagai `answers.md`.
 
-{
-  "success": true,
-  "message": "API is running",
-  "timestamp": "2024-01-15T10:30:00.000Z"
-}
+toko_laptop_db=# SELECT id, name, price FROM items
+toko_laptop_db-# WHERE id > 100
+toko_laptop_db-# ORDER BY id
+toko_laptop_db-# LIMIT 20;
+ id | name | price
+----+------+-------
+(0 rows)
 
-{
-  "success": true,
-  "message": "Daftar buku berhasil diambil",
-  "data": [
-    {
-      "id": "uuid-here",
-      "judul": "Laskar Pelangi",
-      "penulis": "Andrea Hirata",
-      "tahun_terbit": 2005,
-      "genre": "Fiksi",
-      "isbn": "9789793062792",
-      "stok": 15,
-      "harga": 75000,
-      "created_at": "2024-01-15T10:30:00.000Z",
-      "updated_at": "2024-01-15T10:30:00.000Z"
-    }
-  ],
-  "meta": {
-    "total": 25,
-    "page": 1,
-    "limit": 10,
-    "sort_by": "tahun_terbit",
-    "sort_order": "desc",
-    "search_result": {
-      "query": "novel",
-      "count": 15
-    }
-  }
-}
 
-{
-  "success": true,
-  "message": "Buku berhasil ditemukan",
-  "data": {
-    "id": "uuid-here",
-    "judul": "Laskar Pelangi",
-    "penulis": "Andrea Hirata",
-    "tahun_terbit": 2005,
-    "genre": "Fiksi",
-    "isbn": "9789793062792",
-    "stok": 15,
-    "harga": 75000,
-    "created_at": "2024-01-15T10:30:00.000Z",
-    "updated_at": "2024-01-15T10:30:00.000Z"
-  }
-}
-
-{
-  "judul": "Bumi Manusia",
-  "penulis": "Pramoedya Ananta Toer",
-  "tahun_terbit": 1980,
-  "genre": "Fiksi Sejarah",
-  "isbn": "9789794331234",
-  "stok": 10,
-  "harga": 85000
-}
-
-{
-  "success": true,
-  "message": "Buku berhasil ditambahkan",
-  "data": {
-    "id": "new-uuid-here",
-    "judul": "Bumi Manusia",
-    "penulis": "Pramoedya Ananta Toer",
-    "tahun_terbit": 1980,
-    "genre": "Fiksi Sejarah",
-    "isbn": "9789794331234",
-    "stok": 10,
-    "harga": 85000,
-    "created_at": "2024-01-15T10:30:00.000Z",
-    "updated_at": "2024-01-15T10:30:00.000Z"
-  }
-}
-
-{
-  "success": false,
-  "message": "Validasi gagal",
-  "errors": [
-    {
-      "field": "judul",
-      "message": "Judul minimal 3 karakter"
-    }
-  ],
-  "error_code": "VALIDATION_ERROR"
-}
-
-{
-  "judul": "Bumi Manusia (Updated)",
-  "harga": 90000,
-  "stok": 15
-}
-
-{
-  "success": true,
-  "message": "Buku berhasil diperbarui",
-  "data": {
-    "id": "uuid-here",
-    "judul": "Bumi Manusia (Updated)",
-    "penulis": "Pramoedya Ananta Toer",
-    "tahun_terbit": 1980,
-    "genre": "Fiksi Sejarah",
-    "isbn": "9789794331234",
-    "stok": 15,
-    "harga": 90000,
-    "created_at": "2024-01-15T10:30:00.000Z",
-    "updated_at": "2024-01-15T10:35:00.000Z"
-  }
-}
-
-{
-  "success": true,
-  "message": "Buku berhasil dihapus",
-  "data": {
-    "message": "Book deleted successfully"
-  }
-}
-
-{
-  "success": true,
-  "message": "Daftar anggota berhasil diambil",
-  "data": [
-    {
-      "id": "uuid-here",
-      "nama": "Budi Santoso",
-      "email": "budi@example.com",
-      "no_telepon": "081234567890",
-      "alamat": "Jl. Merdeka No. 123, Jakarta",
-      "status": "active",
-      "tanggal_daftar": "2023-01-15T00:00:00.000Z",
-      "created_at": "2024-01-15T10:30:00.000Z",
-      "updated_at": "2024-01-15T10:30:00.000Z"
-    }
-  ],
-  "meta": {
-    "total": 50,
-    "page": 1,
-    "limit": 10,
-    "sort_by": "nama",
-    "sort_order": "asc",
-    "search_result": {
-      "query": "budi",
-      "count": 5
-    }
-  }
-}
-
-{
-  "success": true,
-  "message": "Anggota berhasil ditemukan",
-  "data": {
-    "id": "uuid-here",
-    "nama": "Budi Santoso",
-    "email": "budi@example.com",
-    "no_telepon": "081234567890",
-    "alamat": "Jl. Merdeka No. 123, Jakarta",
-    "status": "active",
-    "tanggal_daftar": "2023-01-15T00:00:00.000Z",
-    "created_at": "2024-01-15T10:30:00.000Z",
-    "updated_at": "2024-01-15T10:30:00.000Z"
-  }
-}
-
-{
-  "nama": "Siti Nurhaliza",
-  "email": "siti@example.com",
-  "no_telepon": "082345678901",
-  "alamat": "Jl. Sudirman No. 456, Bandung"
-}
-
-{
-  "success": true,
-  "message": "Anggota berhasil ditambahkan",
-  "data": {
-    "id": "new-uuid-here",
-    "nama": "Siti Nurhaliza",
-    "email": "siti@example.com",
-    "no_telepon": "082345678901",
-    "alamat": "Jl. Sudirman No. 456, Bandung",
-    "status": "active",
-    "tanggal_daftar": "2024-01-15T10:30:00.000Z",
-    "created_at": "2024-01-15T10:30:00.000Z",
-    "updated_at": "2024-01-15T10:30:00.000Z"
-  }
-}
-
-{
-  "nama": "Siti Nurhaliza Updated",
-  "status": "inactive"
-}
-
-{
-  "success": true,
-  "message": "Anggota berhasil diperbarui",
-  "data": {
-    "id": "uuid-here",
-    "nama": "Siti Nurhaliza Updated",
-    "email": "siti@example.com",
-    "no_telepon": "082345678901",
-    "alamat": "Jl. Sudirman No. 456, Bandung",
-    "status": "inactive",
-    "tanggal_daftar": "2023-01-15T00:00:00.000Z",
-    "created_at": "2024-01-15T10:30:00.000Z",
-    "updated_at": "2024-01-15T10:35:00.000Z"
-  }
-}
-
-{
-  "success": true,
-  "message": "Anggota berhasil dihapus",
-  "data": {
-    "message": "Member deleted successfully"
-  }
-}
-
-{
-  "success": false,
-  "message": "Validasi gagal",
-  "errors": [
-    {
-      "field": "email",
-      "message": "Format email tidak valid"
-    },
-    {
-      "field": "tahun_terbit",
-      "message": "Tahun terbit harus antara 1000 dan 2024"
-    }
-  ],
-  "error_code": "VALIDATION_ERROR"
-}
-
-{
-  "success": false,
-  "message": "Book not found",
-  "error_code": "NOT_FOUND"
-}
-
-{
-  "success": false,
-  "message": "ISBN already exists",
-  "error_code": "DUPLICATE_ENTRY"
-}
-
-{
-  "success": false,
-  "message": "Internal server error",
-  "error_code": "INTERNAL_SERVER_ERROR"
-}
+toko_laptop_db=#
